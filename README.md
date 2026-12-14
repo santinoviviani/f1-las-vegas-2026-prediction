@@ -2,7 +2,7 @@
 
 [Versión en español](README.es.md)
 
-The final project for *Laboratorio de Datos* (B.Sc. in Physics, Universidad de Buenos Aires, 2026), a group project with Lucas Virzi and Franco Villegas. Days before qualifying, we tried to answer four questions about the Formula 1 race in Las Vegas: what the starting grid would look like, who would gain the most places on the first lap, whether there would be a safety car, and how the race would finish.
+The final project for *Laboratorio de Datos* (B.Sc. in Physics, Universidad de Buenos Aires, 2026), done with Lucas Virzi and Franco Villegas; the three of us worked on every part. Days before qualifying, we tried to answer four questions about the Formula 1 race in Las Vegas: what the starting grid would look like, who would gain the most places on the first lap, whether there would be a safety car, and how the race would finish.
 
 The rule we held ourselves to was that every model had to beat a simple baseline, with a confidence interval that excludes zero. Otherwise we said the model didn't add anything. That happened more than once. The race has since been run, so this page also compares the prediction with what actually happened.
 
@@ -49,20 +49,25 @@ Before qualifying, the model put Antonelli on pole and as the most likely winner
 
 ## What actually happened
 
-Verstappen won from pole, ahead of Norris and Piastri, in a chaotic race with a safety car, a Ferrari collision and four cars that didn't finish or didn't start ([official result](https://www.formula1.com/en/results/2026/races/1300/aa/race-result)). Comparing it with the prediction ([`tools/compare_with_race.py`](tools/compare_with_race.py)):
+Antonelli was fastest in qualifying, as predicted, but a five-place engine penalty dropped him to 6th on the grid, and four more drivers also had grid penalties ([official grid](https://formula1.com/en/latest/article/official-grid-who-starts-where-in-las-vegas-after-multiple-penalties.1PRdR9E7qYRjHoRh1NlDR4)). Verstappen started from pole and won ahead of Norris and Piastri, in a chaotic race with a safety car, a Ferrari collision and four cars that didn't finish or didn't start ([official result](https://www.formula1.com/en/results/2026/races/1300/aa/race-result)). Comparing it with the prediction ([`tools/compare_with_race.py`](tools/compare_with_race.py)):
 
-- The predicted grid was off by 3.8 places per driver on average, a bit worse than the 3.4 from testing. Verstappen took pole, and we had him 4th.
-- The predicted finishing order was off by 4.2 places per driver, with a rank correlation of 0.70. Taking the real grid as the finishing order would have been off by 5.0 places, so in this race the model, without knowing qualifying, beat the "finish as they start" rule applied to the real grid.
-- 15 of the 22 drivers finished inside their 80% range (68%). The misses include the drivers who climbed from far back, like Piastri from 17th to 3rd and Sainz from 20th to 8th, and Lindblad, who spun out behind the safety car.
+- The predicted grid matched qualifying better than in testing: 2.7 places of error per driver (3.4 in testing), with a rank correlation of 0.83, and the predicted pole was right. What changed the starting order were the penalties, which the model doesn't take into account.
+- The predicted finishing order was off by 4.2 places per driver, with a rank correlation of 0.70. Using the real qualifying order as the finish would have been off by 4.4, and using the real starting grid by 5.0.
+- 15 of the 22 drivers finished inside their 80% range (68%, against 83% in testing). The misses include drivers who climbed from far back after their penalties, like Piastri from 17th to 3rd and Sainz from 20th to 8th, and Lindblad, who spun out behind the safety car.
 - There was a safety car. We had given it 48%, which is all the data allowed.
 
 One race can't confirm or refute a model. Still, the result matches what testing told us: the model is useful for saying who is a candidate for the podium and the points, not for getting the exact order right.
 
 ## Repository
 
-The [notebook](notebooks/f1_las_vegas_2026.ipynb) is the final version we presented, with the outputs of its run on Google Colab. It expects the data downloaded from Jolpica and OpenF1 as parquet files in `data_ergast/` and `data_openf1/` (on Colab, in a Drive folder), and section 1.5 downloads any race that is missing. The notebook and its comments are in Spanish. The tables that the prediction produced are in [`results/`](results), next to the actual race result, and the [presentation](presentation/presentacion_grupo9.pdf) is the one we gave in class.
+The [notebook](notebooks/f1_las_vegas_2026.ipynb) is the final version we presented, with the outputs of its run on Google Colab; the numbers on this page come from that run. [`data/`](data) has the Jolpica and OpenF1 files as they stood before the Las Vegas weekend (up to São Paulo 2026), and the notebook reads them when it runs outside Colab. Downloading is off by default: with races run after Las Vegas, Las Vegas would no longer be a future race. The notebook and its comments are in Spanish.
+
+Running it again with `data/` gives slightly different numbers. After the presentation, the weather and tyre files for 2023–2025 were completed (races with weather data went from 29 to 87), so some variables now pass the selection filter. Most results barely move: lap-1 correlation 0.344 instead of 0.342, finishing error 3.68 instead of 3.61, the same safety-car verdict, and Antonelli still the favourite at 41%. The predicted podium changes to Antonelli, Leclerc and Russell, and Random Forest becomes the best grid model.
+
+The tables that the prediction produced are in [`results/`](results), next to the actual qualifying and race result, and the [presentation](presentation/presentacion_grupo9.pdf) is the one we gave in class.
 
 ```bash
 pip install -r requirements.txt
-python tools/compare_with_race.py      # prediction vs. race, and the figures on this page
+cd notebooks && jupyter nbconvert --to notebook --execute f1_las_vegas_2026.ipynb --output rerun.ipynb   # about 2 minutes
+cd .. && python tools/compare_with_race.py      # prediction vs. race, and the figures on this page
 ```

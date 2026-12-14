@@ -4,8 +4,10 @@ Uso: python tools/compare_with_race.py
 Lee results/*.csv (predicciones sacadas de las salidas del notebook y el resultado real)
 y escribe figures/*_en.png y figures/*_es.png.
 
-El resultado real (results/actual_race.csv) es la clasificación oficial de formula1.com, con la
-grilla de largada de cada piloto según Sky Sports; los que no terminaron quedan en el orden oficial.
+El resultado real (results/actual_race.csv) tiene la clasificación (quali, de Jolpica), la grilla de
+largada después de las penalizaciones (grid, según Sky Sports) y la llegada oficial de formula1.com;
+los que no terminaron quedan en el orden oficial. El modelo predice la clasificación, así que la
+grilla predicha se compara con `quali`, no con `grid`.
 """
 from pathlib import Path
 
@@ -42,8 +44,9 @@ def load():
 
 def metrics(d):
     m = {
-        "grid_mae": (d["pred_grid"] - d["grid"]).abs().mean(),
-        "grid_rho": spearmanr(d["pred_grid"], d["grid"])[0],
+        "quali_mae": (d["pred_grid"] - d["quali"]).abs().mean(),
+        "quali_rho": spearmanr(d["pred_grid"], d["quali"])[0],
+        "quali_top3_hit": len(set(d.nsmallest(3, "pred_grid")["driver"]) & set(d.nsmallest(3, "quali")["driver"])),
         "finish_mae": (d["pred_finish"] - d["finish"]).abs().mean(),
         "finish_rho": spearmanr(d["pred_finish"], d["finish"])[0],
         "as_started_mae": (d["grid"] - d["finish"]).abs().mean(),
