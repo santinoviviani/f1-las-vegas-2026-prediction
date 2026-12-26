@@ -2,9 +2,9 @@
 
 [English version](README.md)
 
-El trabajo final de *Laboratorio de Datos* (Licenciatura en Ciencias Físicas, Universidad de Buenos Aires, 2026), hecho con Lucas Virzi y Franco Villegas; los tres trabajamos en todas las partes. Días antes de la clasificación, intentamos responder cuatro preguntas sobre la carrera de Fórmula 1 en Las Vegas: cómo iba a quedar la grilla de salida, quiénes iban a ganar más posiciones en la primera vuelta, si iba a haber safety car y cómo iba a terminar la carrera.
+Este es el trabajo final de *Laboratorio de Datos* (Licenciatura en Ciencias Físicas, Universidad de Buenos Aires, 2026), hecho con Lucas Virzi y Franco Villegas; los tres trabajamos en todas las partes. Días antes de la clasificación, intentamos responder cuatro preguntas sobre la carrera de Fórmula 1 en Las Vegas: cómo iba a quedar la grilla de salida, quiénes iban a ganar más posiciones en la primera vuelta, si iba a haber safety car y cómo iba a terminar la carrera.
 
-La regla que nos pusimos fue que cada modelo tenía que ganarle a un baseline simple, con un intervalo de confianza que no incluyera el cero. Si no, decíamos que el modelo no aportaba nada, y eso pasó más de una vez. La carrera ya se corrió, así que esta página también compara la predicción con lo que pasó de verdad.
+Cada modelo tenía que ganarle a un baseline simple, con un intervalo de confianza que no incluyera el cero. Si no, decíamos que el modelo no aportaba nada, y eso pasó más de una vez. La carrera ya se corrió, así que esta página también compara la predicción con lo que pasó de verdad.
 
 ![Predicción contra resultado real](figures/prediction_vs_race_es.png)
 
@@ -24,24 +24,32 @@ La partición es temporal dentro de cada temporada: el primer 70% de las carrera
 
 | Pregunta | Baseline | Mejor modelo | Resultado en las carreras de prueba |
 |---|---|---|---|
-| Grilla de salida | promedio de las últimas 5 clasificaciones | Ridge | 3.40 contra 3.59 puestos de error por piloto; una mejora chica pero real |
+| Grilla de salida | promedio de las últimas 5 clasificaciones | Ridge | 3.40 contra 3.59 puestos de error por piloto; una mejora chica |
 | Posiciones ganadas en la vuelta 1 | ganancia típica de esa casilla | Ridge | correlación de Spearman 0.34 contra 0.27, IC 95% de la diferencia [0.024, 0.115] |
 | Safety car | predecir siempre el 48% histórico | ninguno | ningún modelo lo supera: AUC 0.50 y p-valor 0.50 en el test de permutación |
 | Orden de llegada | llegan en el orden en que largan | Ridge | 3.61 contra 3.65 puestos con la grilla predicha; no se distinguen |
 
 ## Lo que encontramos en el camino
 
-**Ganar posiciones no es lo mismo que largar bien.** Los que más posiciones ganan en la vuelta 1 son los que largan atrás, simplemente porque tienen más autos para pasar. Por eso armamos una calidad de largada que compara cada largada solo con las que salieron desde la misma casilla y la expresa como un percentil. Ganar un puesto saliendo 3º es excepcional, y ganarlo saliendo 19º es lo normal. Con esa medida, los mejores largadores son los que uno esperaría, con Verstappen y Leclerc arriba. Antes de la corrección, Sainz y Pérez estaban primeros solo porque suelen largar atrás.
+### Ganar posiciones y largar bien
+
+Los que más posiciones ganan en la vuelta 1 son los que largan atrás, porque tienen más autos para pasar. Por eso armamos una calidad de largada que compara cada largada solo con las que salieron desde la misma casilla y la expresa como un percentil. Ganar un puesto saliendo 3º es excepcional, y ganarlo saliendo 19º es lo normal. Con esa medida, los mejores largadores son los que uno esperaría, con Verstappen y Leclerc arriba. Antes de la corrección, Sainz y Pérez estaban primeros solo porque suelen largar atrás.
 
 ![Calidad de largada de cada piloto](figures/start_quality_es.png)
 
-**Una hipótesis que no se sostuvo.** Esperábamos que los equipos con motor fuerte clasificaran mejor en los circuitos de potencia (Spa, Monza, Las Vegas). Clasifican unos 2.7 puestos adelante, pero en todos los circuitos por igual: la diferencia entre los circuitos de potencia y el resto dio −0.010, con un intervalo del 95% de [−0.080, 0.062]. En el gráfico, cada barra es la ventaja de los motores fuertes en una temporada, en los circuitos de potencia (naranja) y en el resto (azul).
+### Los motores fuertes en circuitos de potencia
+
+Esperábamos que los equipos con motor fuerte clasificaran mejor en los circuitos de potencia (Spa, Monza, Las Vegas). Clasifican unos 2.7 puestos adelante, pero en todos los circuitos por igual: la diferencia entre los circuitos de potencia y el resto dio −0.010, con un intervalo del 95% de [−0.080, 0.062]. En el gráfico, cada barra es la ventaja de los motores fuertes en una temporada, en los circuitos de potencia (naranja) y en el resto (azul).
 
 ![Ventaja de los motores fuertes por temporada](figures/hipotesis_motor.png)
 
-**El safety car no tiene señal en estos datos.** Probamos regresión logística, random forest, XGBoost, SVM y KNN. Ninguno le ganó a la tasa histórica, y al mezclar las etiquetas al azar vimos que su AUC era lo mismo que da el azar. Para Las Vegas usamos el 48% de base.
+### Safety car
 
-**Neumáticos blandos en la largada.** A igual casilla, largar con blandos se asoció con 0.36 posiciones menos en la vuelta 1, pero el intervalo incluye el cero, así que no hay evidencia ni a favor ni en contra.
+Probamos regresión logística, random forest, XGBoost, SVM y KNN. Ninguno le ganó a la tasa histórica, y al mezclar las etiquetas al azar vimos que su AUC era lo mismo que da el azar. Para Las Vegas usamos el 48% de base.
+
+### Neumáticos blandos en la largada
+
+A igual casilla, largar con blandos se asoció con 0.36 posiciones menos en la vuelta 1, pero el intervalo incluye el cero, así que no hay evidencia ni a favor ni en contra.
 
 ## La predicción
 

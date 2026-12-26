@@ -2,9 +2,9 @@
 
 [Versión en español](README.es.md)
 
-The final project for *Laboratorio de Datos* (B.Sc. in Physics, Universidad de Buenos Aires, 2026), done with Lucas Virzi and Franco Villegas; the three of us worked on every part. Days before qualifying, we tried to answer four questions about the Formula 1 race in Las Vegas: what the starting grid would look like, who would gain the most places on the first lap, whether there would be a safety car, and how the race would finish.
+This is the final project for *Laboratorio de Datos* (B.Sc. in Physics, Universidad de Buenos Aires, 2026), done with Lucas Virzi and Franco Villegas; the three of us worked on every part. Days before qualifying, we tried to answer four questions about the Formula 1 race in Las Vegas: what the starting grid would look like, who would gain the most places on the first lap, whether there would be a safety car, and how the race would finish.
 
-The rule we held ourselves to was that every model had to beat a simple baseline, with a confidence interval that excludes zero. Otherwise we said the model didn't add anything. That happened more than once. The race has since been run, so this page also compares the prediction with what actually happened.
+Every model had to beat a simple baseline, with a confidence interval that excludes zero. Otherwise we said the model didn't add anything. That happened more than once. The race has since been run, so this page also compares the prediction with what actually happened.
 
 ![Prediction vs. actual result](figures/prediction_vs_race_en.png)
 
@@ -24,22 +24,30 @@ The split is temporal within each season: the first 70% of the races for trainin
 
 | Question | Baseline | Best model | Result on the test races |
 |---|---|---|---|
-| Starting grid | average of the last 5 qualifyings | Ridge | 3.40 vs 3.59 places of error per driver; a small but real improvement |
+| Starting grid | average of the last 5 qualifyings | Ridge | 3.40 vs 3.59 places of error per driver; a small improvement |
 | Places gained on lap 1 | typical gain from that grid slot | Ridge | Spearman correlation 0.34 vs 0.27, 95% CI of the difference [0.024, 0.115] |
 | Safety car | always predict the historical 48% | none | no model beats it: AUC 0.50 and a permutation test p-value of 0.50 |
 | Finishing order | finish in the order they start | Ridge | 3.61 vs 3.65 places with the predicted grid; not distinguishable |
 
 ## What we found along the way
 
-**Gaining places is not the same as starting well.** The drivers who gain the most on lap 1 are the ones starting near the back, simply because there are more cars to pass. So we built a start-quality score that compares each start only with other starts from the same grid slot and expresses it as a percentile. Gaining one place from 3rd is exceptional, while gaining one from 19th is normal. With that score, the best starters are drivers you would expect, led by Verstappen and Leclerc. Before the correction, Sainz and Pérez were on top only because they usually start near the back.
+### Gaining places and starting well
+
+The drivers who gain the most on lap 1 are the ones starting near the back, because there are more cars to pass. So we built a start-quality score that compares each start only with other starts from the same grid slot and expresses it as a percentile. Gaining one place from 3rd is exceptional, while gaining one from 19th is normal. With that score, the best starters are drivers you would expect, led by Verstappen and Leclerc. Before the correction, Sainz and Pérez were on top only because they usually start near the back.
 
 ![Start quality per driver](figures/start_quality_en.png)
 
-**A hypothesis that didn't hold.** We expected teams with strong engines to qualify better on power circuits (Spa, Monza, Las Vegas). They do qualify about 2.7 places ahead, but on all tracks alike: the difference between power circuits and the rest was −0.010, with a 95% interval of [−0.080, 0.062].
+### Strong engines on power circuits
 
-**Safety cars have no signal in this data.** We tried logistic regression, random forest, XGBoost, SVM and KNN. None beat the historical rate, and shuffling the labels showed that their AUC was what chance alone gives. For Las Vegas we used the 48% base rate.
+We expected teams with strong engines to qualify better on power circuits (Spa, Monza, Las Vegas). They do qualify about 2.7 places ahead, but on all tracks alike: the difference between power circuits and the rest was −0.010, with a 95% interval of [−0.080, 0.062].
 
-**Soft tyres at the start.** At equal grid slots, starting on softs was associated with 0.36 fewer places on lap 1, but the interval includes zero, so there is no evidence either way.
+### Safety car
+
+We tried logistic regression, random forest, XGBoost, SVM and KNN. None beat the historical rate, and shuffling the labels showed that their AUC was what chance alone gives. For Las Vegas we used the 48% base rate.
+
+### Soft tyres at the start
+
+At equal grid slots, starting on softs was associated with 0.36 fewer places on lap 1, but the interval includes zero, so there is no evidence either way.
 
 ## The prediction
 
